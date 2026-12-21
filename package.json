@@ -1,0 +1,13 @@
+{
+  "name": "bvmac-terminal", "version": "1.0.0", "main": "main.js",
+  "description": "BVMAC market terminal (simulated data)", "author": "Song Richard",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis --x64 --publish never" },
+  "devDependencies": { "electron": "37.2.0", "electron-builder": "26.0.12" },
+  "build": {
+    "appId": "cm.songrichard.bvmacterminal", "productName": "BVMAC Terminal",
+    "copyright": "Copyright © 2026 Song Richard",
+    "files": ["main.js", "app/**"],
+    "win": { "target": "nsis" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "license": "LICENSE.txt", "createDesktopShortcut": true }
+  }
+}
