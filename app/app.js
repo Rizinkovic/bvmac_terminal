@@ -5,10 +5,19 @@ const num = (x, d = 0) => x.toLocaleString('en-US', { minimumFractionDigits: d, 
 const big = x => x >= 1e9 ? num(x / 1e9, 2) + ' bn' : num(x / 1e6, 1) + ' M';
 const price = (s, v) => s.type === 'bond' ? num(v, 2) + '%' : num(v);
 const sum = (list, f) => list.reduce((a, x) => a + f(x), 0);
+// Official logos: app/logos/<key>.png. Initials show while a file is missing.
+const missing = new Set();
+const slug = name => name.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
 const logo = name => {
-  const hue = [...name].reduce((a, c) => a + c.charCodeAt(0) * 7, 0) % 360;
-  return `<span class="logo" style="background:hsl(${hue} 55% 38%)">${name.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase()}</span>`;
+  const hue = [...name].reduce((a, c) => a + c.charCodeAt(0) * 7, 0) % 360, key = slug(name);
+  const img = missing.has(key) ? '' : `<img src="logos/${key}.png" data-key="${key}" alt="">`;
+  return `<span class="logo" style="background:hsl(${hue} 55% 38%)">${name.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase()}${img}</span>`;
 };
+document.addEventListener('error', e => {
+  if (!e.target.dataset?.key) return;
+  missing.add(e.target.dataset.key);
+  e.target.remove();
+}, true);
 const change = s => {
   const p = (s.today.close / s.prev - 1) * 100;
   return `<span class="${p < 0 ? 'down' : 'up'}">${p >= 0 ? '+' : ''}${num(p, 2)}%</span>`;
@@ -18,10 +27,28 @@ const kpi = (label, value, cls = '') => `<section class="card ${cls}"><small>${l
 const table = (head, rows) => `<table><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.join('')}</table>`;
 const row = (cells, go) => `<tr ${go ? `data-go="sec:${go}" tabindex="0"` : ''}>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`;
 
+// Small SVG charts.
+const spark = s => {
+  const v = s.candles.slice(-30).map(c => c.close), lo = Math.min(...v), d = Math.max(...v) - lo || 1;
+  const pts = v.map((x, i) => `${i * 3},${22 - (x - lo) / d * 20}`).join(' ');
+  return `<svg width="88" height="24"><polyline fill="none" stroke="${v.at(-1) >= v[0] ? '#0f9d6b' : '#e0453a'}" stroke-width="1.6" points="${pts}"/></svg>`;
+};
+const donut = parts => {
+  const total = sum(parts, p => p[1]) || 1, colors = ['#5b46e8', '#ff6b4a', '#f5b82e', '#0f9d6b', '#d455c8'];
+  let start = 25;
+  const arcs = parts.map(([, v], i) => {
+    const len = v / total * 100, c = `<circle r="15.9" cx="21" cy="21" fill="none" stroke="${colors[i]}" stroke-width="6" stroke-dasharray="${len} ${100 - len}" stroke-dashoffset="${start}"/>`;
+    start -= len;
+    return c;
+  }).join('');
+  return `<div class="donut"><svg viewBox="0 0 42 42">${arcs}</svg><div>${parts.map(([n, v], i) =>
+    `<p><i style="background:${colors[i]}"></i>${n} <b>${num(v / total * 100, 1)}%</b></p>`).join('')}</div></div>`;
+};
+
 let view = 'home', range = 66, mode = 'candle', hover = null;
 
-const board = list => table(['Security', 'Last', 'Change', 'Volume', 'Bid qty', 'Ask qty', 'Buyers', 'Sellers'],
-  list.map(s => row([logo(s.id) + `<b>${s.id}</b> <small>${s.name}</small>`, price(s, s.today.close), change(s),
+const board = list => table(['Security', 'Trend', 'Last', 'Change', 'Volume', 'Bid qty', 'Ask qty', 'Buyers', 'Sellers'],
+  list.map(s => row([logo(s.id) + `<b>${s.id}</b> <small>${s.name}</small>`, spark(s), price(s, s.today.close), change(s),
     num(s.today.volume), num(s.bid), num(s.ask), s.buyers, s.sellers], s.id)));
 
 const tape = list => table(['Time', 'Security', 'Qty', 'Price', 'Broker'], list.map(t => row(
@@ -39,7 +66,10 @@ const views = {
       ${kpi('Active buyers', sum(SECURITIES, s => s.buyers))}
       ${kpi('Active sellers', sum(SECURITIES, s => s.sellers))}
       ${kpi('Value traded (FCFA)', big(sum(SECURITIES, s => s.today.volume * unitPrice(s, s.today.close))))}</div>
-      <div class="grid two">${card('Most wanted', board(wanted))}${card('Live trades', tape(TAPE.slice(0, 6)))}</div>`;
+      <div class="grid three">${card('Most traded shares', donut([...stocks].sort((a, b) => b.today.volume - a.today.volume).slice(0, 5).map(s => [s.id, s.today.volume])))}
+      ${card('Broker market share', donut([...BROKERS].sort((a, b) => b.value - a.value).slice(0, 5).map(b => [b.name, b.value])))}
+      ${card('Order book balance', donut([['Buyers', sum(SECURITIES, s => s.buyers)], ['Sellers', sum(SECURITIES, s => s.sellers)]]))}</div>
+      <div class="grid">${card('Most wanted', board(wanted))}${card('Live trades', tape(TAPE.slice(0, 6)))}</div>`;
   },
   equities: () => `<h1>Equities</h1>${card('Listed shares', board(SECURITIES.filter(s => s.type === 'stock')))}`,
   bonds: () => `<h1>Bonds</h1>${card('Listed debt securities', board(SECURITIES.filter(s => s.type === 'bond')))}`,
@@ -118,7 +148,7 @@ function exportCsv(id) {
 
 function render() {
   const [name, id] = view.split(':');
-  $('#nav').innerHTML = [['home', 'Summary'], ['equities', 'Equities'], ['bonds', 'Bonds'], ['money', 'Money market'], ['brokers', 'Brokers']]
+  $('#nav').innerHTML = [['home', '⌂ Summary'], ['equities', '↗ Equities'], ['bonds', '▤ Bonds'], ['money', '⇄ Money market'], ['brokers', '♟ Brokers']]
     .map(([k, l]) => `<button data-go="${k}" class="${k === name ? 'on' : ''}">${l}</button>`).join('');
   $('#main').innerHTML = views[name](id);
   $('#clock').textContent = new Date().toLocaleString();
