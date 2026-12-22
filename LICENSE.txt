@@ -1,7 +1,0 @@
-BVMAC Terminal - Copyright (c) 2026 Song Richard. All rights reserved.
-
-You may install and use this software for demonstration and educational purposes.
-Copying, modification or redistribution requires written permission from the author.
-All market figures are simulated and are not investment advice. Company and institution
-names belong to their owners; no affiliation or endorsement is implied.
-The software is provided "as is", without warranty of any kind.
