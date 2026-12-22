@@ -1,4 +1,5 @@
 // One page per share or bond: chart, order book, statistics, history and news.
+import { t, country, getLanguage } from '../i18n.js';
 import { $, render, escapeHtml } from '../ui/dom.js';
 import * as fmt from '../ui/format.js';
 import * as ui from '../ui/components.js';
@@ -31,7 +32,7 @@ function intradayBars(x) {
 export function instrument(root, { market, settings }, id) {
   const x = market.byId.get(id);
   if (!x) {
-    root.innerHTML = '<p class="empty">Unknown security.</p>';
+    root.innerHTML = `<p class="empty">${t('Unknown security.')}</p>`;
     return { update() {} };
   }
   const isBond = x.type === 'bond';
@@ -44,9 +45,9 @@ export function instrument(root, { market, settings }, id) {
         <div class="stats" id="stats"></div>
         <section class="card">
           <header>
-            <div class="tabs small" id="ranges">${Object.keys(RANGES).map((r) => `<button data-range="${r}">${r}</button>`).join('')}</div>
-            <div class="tabs small" id="styles"><button data-style="candles">Candles</button><button data-style="line">Line</button></div>
-            <label class="check"><input type="checkbox" id="averages"> MA 20 / 50</label>
+            <div class="tabs small" id="ranges">${Object.keys(RANGES).map((r) => `<button data-range="${r}">${t(r)}</button>`).join('')}</div>
+            <div class="tabs small" id="styles"><button data-style="candles">${t('Candles')}</button><button data-style="line">${t('Line')}</button></div>
+            <label class="check"><input type="checkbox" id="averages"> ${t('MA')} 20 / 50</label>
           </header>
           <div class="ohlc" id="ohlc"></div>
           <div class="chart" id="chart"></div>
@@ -75,9 +76,9 @@ export function instrument(root, { market, settings }, id) {
   }
 
   function showBar(bar, volume) {
-    const text = !bar ? 'Move the pointer over the chart to read values'
-      : bar.open === undefined ? `Price ${fmt.price(x, bar.value)} · Volume ${fmt.number(volume?.value ?? 0)}`
-        : `O ${fmt.price(x, bar.open)}  H ${fmt.price(x, bar.high)}  L ${fmt.price(x, bar.low)}  C ${fmt.price(x, bar.close)} · Volume ${fmt.number(volume?.value ?? 0)}`;
+    const text = !bar ? t('Move the pointer over the chart to read values')
+      : bar.open === undefined ? `${t('Price')} ${fmt.price(x, bar.value)} · ${t('Volume')} ${fmt.number(volume?.value ?? 0)}`
+        : `${t('O')} ${fmt.price(x, bar.open)}  H ${fmt.price(x, bar.high)}  ${t('L')} ${fmt.price(x, bar.low)}  C ${fmt.price(x, bar.close)} · ${t('Volume')} ${fmt.number(volume?.value ?? 0)}`;
     $('#ohlc', root).textContent = text;
   }
 
@@ -95,53 +96,56 @@ export function instrument(root, { market, settings }, id) {
   function update() {
     const m = computeMetrics(market, x);
     setChartData();
-    render($('#quote', root), `<strong>${fmt.price(x, x.last)}</strong> <span>${isBond ? '% of nominal' : 'FCFA'}</span><div>${fmt.change(market.change(x))} today</div>`);
+    render($('#quote', root), `<strong>${fmt.price(x, x.last)}</strong> <span>${isBond ? t('% of nominal') : 'FCFA'}</span><div>${fmt.change(market.change(x))} ${t('today')}</div>`);
     render($('#stats', root), [
-      ui.stat('Volume today', fmt.number(x.volume), `avg. ${fmt.number(m.averageVolume)}`),
-      ui.stat('Value traded', fmt.compact(x.value), 'FCFA'),
-      ui.stat('Transactions', fmt.number(x.tradeCount)),
-      ui.stat('Buy orders', fmt.number(x.bids.length), `${fmt.number(x.bids.reduce((s, o) => s + o.quantity, 0))} securities`),
-      ui.stat('Sell orders', fmt.number(x.asks.length), `${fmt.number(x.asks.reduce((s, o) => s + o.quantity, 0))} securities`),
+      ui.stat(t('Volume today'), fmt.number(x.volume), `${t('avg.')} ${fmt.number(m.averageVolume)}`),
+      ui.stat(t('Value traded'), fmt.compact(x.value), 'FCFA'),
+      ui.stat(t('Transactions'), fmt.number(x.tradeCount)),
+      ui.stat(t('Buy orders'), fmt.number(x.bids.length), `${fmt.number(x.bids.reduce((s, o) => s + o.quantity, 0))} ${t('securities')}`),
+      ui.stat(t('Sell orders'), fmt.number(x.asks.length), `${fmt.number(x.asks.reduce((s, o) => s + o.quantity, 0))} ${t('securities')}`),
     ].join(''));
 
     const levels = (orders) => orders.slice(0, 6).map((o) => ({ cells: [o.broker, fmt.number(o.quantity), fmt.price(x, o.price)] }));
     const common = [
-      ['Previous close', fmt.price(x, m.previousClose)], ['Open', fmt.price(x, m.open)],
+      ['Previous close', fmt.price(x, m.previousClose)], [t('Open'), fmt.price(x, m.open)],
       ["Day's range", `${fmt.price(x, m.dayLow)} – ${fmt.price(x, m.dayHigh)}`],
       ['52-week range', `${fmt.price(x, m.yearLow)} – ${fmt.price(x, m.yearHigh)}`],
       ['Volatility (1Y)', fmt.percent(m.volatility)], ['20-day average', fmt.price(x, m.average20)], ['50-day average', fmt.price(x, m.average50)],
     ];
     const specific = isBond
       ? [['Coupon', fmt.percent(x.coupon)], ['Current yield', fmt.percent(m.currentYield)], ['Yield to maturity', fmt.percent(m.yieldToMaturity)],
-        ['Maturity', x.maturity], ['Years left', fmt.number(m.yearsLeft, 1)], ['Outstanding', `${fmt.compact(m.outstanding)} FCFA`]]
+        ['Maturity', fmt.day(x.maturity)], ['Years left', fmt.number(m.yearsLeft, 1)], ['Outstanding', `${fmt.compact(m.outstanding)} FCFA`]]
       : [['Market cap', `${fmt.compact(m.marketCap)} FCFA`], ['Shares', fmt.number(x.shares)], ['P/E ratio (sim.)', fmt.number(m.priceEarnings, 2)],
         ['EPS (sim.)', fmt.number(m.earningsPerShare)], ['Dividend', m.dividend ? `${fmt.number(m.dividend)} FCFA` : '—'],
-        ['Dividend yield', fmt.percent(m.dividendYield)], ['Beta', fmt.number(m.beta, 2)], ['Country', x.country]];
+        ['Dividend yield', fmt.percent(m.dividendYield)], ['Beta', fmt.number(m.beta, 2)], ['Country', country(x.country)]];
     const performance = [['1 month', m.return1M], ['3 months', m.return3M], ['Year to date', m.returnYtd], ['1 year', m.return1Y]];
-    const facts = (list) => `<dl>${list.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+    const facts = (list) => `<dl>${list.map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 
     render($('#side', root),
-      ui.card('Order book', `<h4 class="down">Sellers</h4>${ui.table(['Broker', 'Qty', 'Ask'], levels(x.asks), 'No sell orders')}
-        <h4 class="up">Buyers</h4>${ui.table(['Broker', 'Qty', 'Bid'], levels(x.bids), 'No buy orders')}`) +
-      ui.card('Key statistics', facts([...common, ...specific])) +
-      ui.card('Performance', facts(performance.map(([k, v]) => [k, fmt.change(v)]))) +
-      ui.card('News', instrumentNews(market, x).map((n) =>
-        `<article class="news"><small>${n.topic} · simulated</small><b>${escapeHtml(n.title)}</b><p>${escapeHtml(n.body)}</p></article>`).join('')));
+      ui.card(t('Order book'), `<h4 class="down">${t('Sellers')}</h4>${ui.table([t('Broker'), t('Qty'), t('Ask')], levels(x.asks), t('No sell orders'))}
+        <h4 class="up">${t('Buyers')}</h4>${ui.table([t('Broker'), t('Qty'), t('Bid')], levels(x.bids), t('No buy orders'))}`) +
+      ui.card(t('Key statistics'), facts([...common, ...specific])) +
+      ui.card(t('Performance'), facts(performance.map(([k, v]) => [k, fmt.change(v)]))) +
+      ui.card(t('News'), instrumentNews(market, x).map((n) =>
+        `<article class="news"><small>${n.topic} · ${t('simulated')}</small><b>${escapeHtml(n.title)}</b><p>${escapeHtml(n.body)}</p></article>`).join('')));
 
-    render($('#trades', root), ui.card('Transactions on this security',
-      ui.table(['Time', 'Price', 'Qty', 'Value', 'Brokers', 'Status'], ui.tradeRows(market, x.trades.slice(-8).reverse(), false), 'No transaction yet today')));
+    render($('#trades', root), ui.card(t('Transactions on this security'),
+      ui.table([t('Time'), t('Price'), t('Qty'), t('Value'), t('Brokers'), t('Status')], ui.tradeRows(market, x.trades.slice(-8).reverse(), false), t('No transaction yet today'))));
 
-    render($('#history', root), ui.card('Historical data', ui.table(['Date', 'Open', 'High', 'Low', 'Close', 'Volume'],
-      x.history.slice(-15).reverse().map((b) => ({ cells: [b.time, ...['open', 'high', 'low', 'close'].map((k) => fmt.price(x, b[k])), fmt.number(b.volume)] }))),
-    { extra: '<button class="button" id="export">Export CSV</button>' }));
+    render($('#history', root), ui.card(t('Historical data'), ui.table([t('Date'), t('Open'), t('High'), t('Low'), t('Close'), t('Volume')],
+      x.history.slice(-15).reverse().map((b) => ({ cells: [fmt.day(b.time), ...['open', 'high', 'low', 'close'].map((k) => fmt.price(x, b[k])), fmt.number(b.volume)] }))),
+    { extra: '<button class="button" id="export">' + t('Export CSV') + '</button>' }));
   }
 
   function exportCsv() {
-    const lines = ['Date,Open,High,Low,Close,Volume',
-      ...x.history.map((b) => [b.time, b.open, b.high, b.low, b.close, b.volume].join(','))];
+    const fr = getLanguage() === 'fr'; // French Excel expects ';' and decimal commas
+    const separator = fr ? ';' : ',';
+    const cell = (v) => (fr ? String(v).replace('.', ',') : v);
+    const lines = [[t('Date'), t('Open'), t('High'), t('Low'), t('Close'), t('Volume')].map((h) => t(h)).join(separator),
+      ...x.history.map((b) => [fmt.day(b.time), ...[b.open, b.high, b.low, b.close, b.volume].map(cell)].join(separator))];
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/csv' }));
-    link.download = `${x.id}-history-simulated.csv`;
+    link.href = URL.createObjectURL(new Blob([(fr ? '\uFEFF' : '') + lines.join('\r\n')], { type: 'text/csv' }));
+    link.download = `${x.id}-${fr ? 'historique-simule' : 'history-simulated'}.csv`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }

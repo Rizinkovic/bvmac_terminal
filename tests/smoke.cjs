@@ -9,6 +9,9 @@ const output = path.resolve(last.endsWith('.cjs') ? 'smoke' : last);
 const pages = ['overview', 'markets', 'instrument/SOCAPALM', 'instrument/ECMR9', 'instrument/RENAP', 'money', 'money/AFB', 'brokers', 'brokers/EXCA', 'about'];
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// A fresh profile, so a language or theme saved by an earlier run cannot change the result.
+app.setPath('userData', fs.mkdtempSync(path.join(require('os').tmpdir(), 'bvmac-smoke-')));
+
 app.whenReady().then(async () => {
   fs.mkdirSync(output, { recursive: true });
   const errors = [];
@@ -20,13 +23,16 @@ app.whenReady().then(async () => {
   const run = (code) => win.webContents.executeJavaScript(code);
   const shot = async (name) => fs.writeFileSync(path.join(output, `${name}.png`), (await win.webContents.capturePage()).toPNG());
 
-  for (const page of pages) {
+  for (const lang of ['en', 'fr']) {
+    if (lang === 'fr') await run(`document.querySelector('#language').click()`);
+    for (const page of pages) {
     await run(`location.hash = '#/${page}'`);
     await wait(3500);
-    await shot(page.replace('/', '-'));
+    await shot(`${lang}-${page.replace('/', '-')}`);
     if (!(await run(`document.querySelector('#page').children.length > 0`))) errors.push(`Empty page: ${page}`);
     const overflow = await run('document.documentElement.scrollWidth - window.innerWidth');
     if (overflow > 0) errors.push(`${page} is ${overflow}px too wide`);
+  }
   }
 
   // Exercise the controls.

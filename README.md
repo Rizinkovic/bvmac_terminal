@@ -14,6 +14,10 @@ Exchange (BVMAC) and the Cameroon interbank money market. Author and owner: **So
 - Light and dark themes, search, ticker, computer clock and time zone, preferences remembered.
 - Works without internet (all web requests are blocked). No account.
 
+## Languages
+English and French. The installer asks for the language; the FR/EN button changes it later.
+The portable version follows the Windows language. French text is in `src/renderer/js/i18n.js`.
+
 ## Get the Windows installer (GitHub)
 1. Create a repository and upload everything in this folder (keep the hidden `.github` folder):
    ```
@@ -24,7 +28,8 @@ Exchange (BVMAC) and the Cameroon interbank money market. Author and owner: **So
 3. Download the `BVMAC-Terminal-windows` artifact. It holds:
    - `BVMAC-Terminal-Setup-1.0.0.exe` (installer with licence screen)
    - `BVMAC-Terminal-Portable-1.0.0.exe` (runs without installing)
-4. Optional: `git tag v1.0.0 && git push --tags` publishes them as a GitHub Release.
+4. Every successful build of `main` is also published under **Releases** (for example `v1.0.0-build.12`).
+   Pushing a tag such as `v1.0.1` publishes a release with that name.
 
 Both work on Windows 10 and 11, 64-bit and 32-bit. The files are not code-signed, so Windows
 SmartScreen may warn on first run: choose **More info > Run anyway**.
@@ -79,4 +84,4 @@ Sources: [BVMAC](https://www.bvm-ac.org/) · [broker list](https://www.bvm-ac.or
 - Maturity dates of some BDEAC lines are approximate. Yields use a simple approximation.
 - History is simulated for 5 years even for more recently listed shares (except Renaprov).
 - Simulated activity restarts at each launch; the price history stays the same.
-- Ideas for version 2: watchlists, a practice portfolio, French language, PDF reports.
+- Ideas for version 2: watchlists, a practice portfolio, PDF reports.

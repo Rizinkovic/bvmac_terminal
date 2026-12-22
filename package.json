@@ -52,8 +52,14 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "license": "LICENSE.txt",
-      "artifactName": "BVMAC-Terminal-Setup-${version}.${ext}"
+      "artifactName": "BVMAC-Terminal-Setup-${version}.${ext}",
+      "include": "build/installer.nsh",
+      "multiLanguageInstaller": true,
+      "installerLanguages": [
+        "en_US",
+        "fr_FR"
+      ],
+      "displayLanguageSelector": true
     },
     "portable": {
       "artifactName": "BVMAC-Terminal-Portable-${version}.${ext}"

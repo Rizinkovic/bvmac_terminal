@@ -1,4 +1,5 @@
 // Starts the simulation, the clock and the page router.
+import { t, dateLocale, getLanguage, initLanguage, setLanguage, translatePage } from './i18n.js';
 import { Market, isWithinMarketHours } from './engine/market.js';
 import { MoneyMarket } from './engine/moneyMarket.js';
 import { $, render, escapeHtml } from './ui/dom.js';
@@ -28,6 +29,8 @@ const saveSettings = () => {
 };
 
 const settings = loadSettings();
+initLanguage(settings);
+saveSettings();
 const now = new Date();
 const context = { settings, market: new Market(now), money: new MoneyMarket(now), indexTicks: [] };
 const { market, money, indexTicks } = context;
@@ -71,9 +74,9 @@ function updateClock() {
   const date = new Date();
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const open = isWithinMarketHours(date);
-  $('#time').textContent = date.toLocaleTimeString('en-GB');
-  $('#date').textContent = `${date.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })} · ${zone}`;
-  const state = open ? ['open', 'Market open'] : settings.followHours ? ['closed', 'Market closed'] : ['extended', 'Off-hours simulation'];
+  $('#time').textContent = date.toLocaleTimeString(dateLocale());
+  $('#date').textContent = `${date.toLocaleDateString(dateLocale(), { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })} · ${zone}`;
+  const state = open ? ['open', t('Market open')] : settings.followHours ? ['closed', t('Market closed')] : ['extended', t('Off-hours simulation')];
   render($('#session'), `<span class="session ${state[0]}">${state[1]}</span>`);
 }
 
@@ -99,6 +102,12 @@ function setUpControls() {
     settings.theme = settings.theme === 'light' ? 'dark' : 'light';
     document.documentElement.dataset.theme = settings.theme;
     showPage(); // charts read their colours when they are created
+  });
+
+  const language = $('#language');
+  language.addEventListener('click', () => {
+    setLanguage(settings, getLanguage() === 'fr' ? 'en' : 'fr');
+    applyLanguage(); // redraws the screen; the simulation keeps running
   });
 
   const hours = $('#followHours');
@@ -137,10 +146,18 @@ function setUpControls() {
   document.addEventListener('keydown', (event) => { if (event.key === 'Enter') open(event); });
 }
 
+function applyLanguage() {
+  translatePage();
+  $('#language').textContent = getLanguage() === 'fr' ? 'EN' : 'FR';
+  $('#search').value = '';
+  $('#results').innerHTML = '';
+  showPage();
+  updateTicker();
+  updateClock();
+}
+
 setUpControls();
 window.addEventListener('hashchange', showPage);
-showPage();
-updateTicker();
-updateClock();
+applyLanguage();
 setInterval(updateClock, 1000);
 setInterval(tick, TICK_MS);

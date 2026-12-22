@@ -1,0 +1,28 @@
+﻿BVMAC TERMINAL - SOFTWARE LICENCE AGREEMENT
+Copyright © 2026 Song Richard. All rights reserved.
+
+1. OWNERSHIP
+BVMAC Terminal, including its design, icon and source code, was created by and belongs
+to Song Richard. This licence grants a right of use only; it transfers no ownership.
+
+2. PERMITTED USE
+You may install and use the software free of charge for personal, educational and
+demonstration purposes. You may study the source code.
+
+3. RESTRICTIONS
+Without the written permission of Song Richard you may not sell, rent, sublicense or
+redistribute the software, or remove the credit to its author.
+
+4. SIMULATED DATA
+All trades, orders, volumes, price history, rankings, bank rates and news shown by the
+software are fictitious. They are not market data, financial advice or an offer to buy
+or sell anything, and must not be used for investment or business decisions.
+
+5. THIRD PARTIES
+Company, bank, broker and exchange names and logos belong to their respective owners.
+The software is not affiliated with or endorsed by any of them. Third-party components
+are licensed under their own terms (see THIRD-PARTY-NOTICES.txt).
+
+6. NO WARRANTY
+The software is provided "as is", without warranty of any kind. To the extent permitted
+by law, the author is not liable for any damage arising from its use.

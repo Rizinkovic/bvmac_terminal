@@ -1,0 +1,30 @@
+﻿BVMAC TERMINAL - CONTRAT DE LICENCE LOGICIELLE
+Copyright © 2026 Song Richard. Tous droits réservés.
+
+1. PROPRIÉTÉ
+BVMAC Terminal, y compris sa conception, son icône et son code source, a été créé par
+Song Richard et lui appartient. La présente licence accorde un droit d'utilisation
+uniquement ; elle ne transfère aucune propriété.
+
+2. UTILISATION AUTORISÉE
+Vous pouvez installer et utiliser le logiciel gratuitement à des fins personnelles,
+éducatives et de démonstration. Vous pouvez étudier le code source.
+
+3. RESTRICTIONS
+Sans l'autorisation écrite de Song Richard, vous ne pouvez ni vendre, louer, concéder en
+sous-licence ou redistribuer le logiciel, ni retirer la mention de son auteur.
+
+4. DONNÉES SIMULÉES
+Toutes les transactions, ordres, volumes, historiques de cours, classements, taux bancaires
+et actualités affichés par le logiciel sont fictifs. Ce ne sont ni des données de marché,
+ni un conseil financier, ni une offre d'achat ou de vente, et ils ne doivent pas servir à
+des décisions d'investissement ou d'affaires.
+
+5. TIERS
+Les noms et logos des sociétés, banques, courtiers et de la bourse appartiennent à leurs
+propriétaires respectifs. Le logiciel n'est ni affilié à eux ni approuvé par eux. Les
+composants tiers sont soumis à leurs propres conditions (voir THIRD-PARTY-NOTICES.txt).
+
+6. ABSENCE DE GARANTIE
+Le logiciel est fourni « en l'état », sans garantie d'aucune sorte. Dans la mesure permise
+par la loi, l'auteur n'est pas responsable des dommages résultant de son utilisation.

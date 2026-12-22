@@ -1,6 +1,19 @@
 // Main process: creates the single application window. All app logic lives in src/renderer.
 const { app, BrowserWindow, Menu, session, shell } = require('electron');
 const path = require('path');
+const fs = require('fs');
+
+// The Windows installer saves the chosen language in resources/language.txt.
+// The portable version has no installer, so it follows the Windows language.
+function startLanguage() {
+  try {
+    const file = path.join(process.resourcesPath, 'language.txt');
+    const language = fs.readFileSync(file, 'utf8').trim() === '1036' ? 'fr' : 'en'; // 1036 = French
+    return { lang: language, installed: String(fs.statSync(file).mtimeMs) };
+  } catch {
+    return { lang: app.getLocale().startsWith('fr') ? 'fr' : 'en' };
+  }
+}
 
 let mainWindow = null;
 
@@ -25,7 +38,7 @@ function createWindow() {
     mainWindow.maximize();
     mainWindow.show();
   });
-  mainWindow.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
+  mainWindow.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'), { query: startLanguage() });
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   mainWindow.webContents.on('will-navigate', (event) => event.preventDefault());
   mainWindow.on('closed', () => { mainWindow = null; });
