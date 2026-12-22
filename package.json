@@ -1,0 +1,69 @@
+{
+  "name": "bvmac-terminal",
+  "productName": "BVMAC Terminal",
+  "version": "1.0.0",
+  "description": "Offline market simulation and analysis terminal for the BVMAC and the Cameroon money market",
+  "author": "Song Richard",
+  "license": "SEE LICENSE IN LICENSE.txt",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/engine.test.mjs",
+    "test:app": "electron tests/smoke.cjs",
+    "logos": "node scripts/fetch-logos.mjs",
+    "dist": "electron-builder --win --publish never"
+  },
+  "build": {
+    "appId": "com.songrichard.bvmacterminal",
+    "productName": "BVMAC Terminal",
+    "copyright": "Copyright © 2026 Song Richard",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "LICENSE.txt",
+      "THIRD-PARTY-NOTICES.txt",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "ia32"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64",
+            "ia32"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "license": "LICENSE.txt",
+      "artifactName": "BVMAC-Terminal-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "BVMAC-Terminal-Portable-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^43.10.1",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "lightweight-charts": "^5.4.0"
+  }
+}

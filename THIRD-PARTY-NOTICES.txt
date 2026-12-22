@@ -1,0 +1,8 @@
+BVMAC Terminal includes the following open-source components.
+
+Electron - Copyright (c) Electron contributors, OpenJS Foundation. MIT Licence.
+  https://github.com/electron/electron
+
+TradingView Lightweight Charts(TM) - Copyright (c) 2025 TradingView, Inc.
+  Apache Licence 2.0. https://www.tradingview.com/
+  https://github.com/tradingview/lightweight-charts

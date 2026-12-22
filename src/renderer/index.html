@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <title>BVMAC Terminal</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/overview"><img src="icon.png" alt=""><span>BVMAC<em>Terminal</em></span></a>
+    <nav id="nav">
+      <a href="#/overview" data-page="overview">Overview</a>
+      <a href="#/markets" data-page="markets">Markets</a>
+      <a href="#/money" data-page="money">Money Market</a>
+      <a href="#/brokers" data-page="brokers">Brokers</a>
+      <a href="#/about" data-page="about">About</a>
+    </nav>
+    <div class="search"><input id="search" type="search" placeholder="Search a share or bond" autocomplete="off"><div id="results"></div></div>
+    <button class="button" id="theme" title="Light or dark theme">◐</button>
+    <div class="now"><b id="time"></b><small id="date"></small></div>
+  </header>
+  <div class="subbar">
+    <div id="session"></div>
+    <label class="check"><input type="checkbox" id="followHours"> Follow market hours</label>
+    <div class="ticker" id="ticker"></div>
+    <span class="simulated">SIMULATED DATA</span>
+  </div>
+  <main id="page"></main>
+  <script src="../../node_modules/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

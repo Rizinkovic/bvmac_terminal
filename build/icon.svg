@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d1640"/><stop offset="1" stop-color="#0b0c14"/></linearGradient>
+    <linearGradient id="line" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8b5cff"/><stop offset="1" stop-color="#ff5c8a"/></linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)"/>
+  <g stroke-width="12" stroke-linecap="round">
+    <path d="M128 262v164M224 232v150M320 190v166M416 132v178" stroke="#5a5f7a"/>
+  </g>
+  <rect x="100" y="304" width="56" height="88" rx="12" fill="#ff5c7c"/>
+  <rect x="196" y="270" width="56" height="84" rx="12" fill="#2fd98a"/>
+  <rect x="292" y="224" width="56" height="96" rx="12" fill="#2fd98a"/>
+  <rect x="388" y="164" width="56" height="112" rx="12" fill="#2fd98a"/>
+  <path d="M84 230L190 168L262 194L408 92" fill="none" stroke="url(#line)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M344 86L414 88L404 156" fill="none" stroke="#ff5c8a" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
