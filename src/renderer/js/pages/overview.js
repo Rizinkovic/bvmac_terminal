@@ -5,21 +5,71 @@ import * as ui from '../ui/components.js';
 import { createChart, addPriceSeries, localSeconds } from '../ui/charts.js';
 import { marketNews } from '../engine/news.js';
 
-export function overview(root, { market, money, indexTicks }) {
+// One candle per session, weighted like the index. Today's candle follows the live index.
+function indexCandles(market, ticks) {
+  const shares = market.instruments.filter((x) => x.type === 'equity');
+  const days = [...new Set(shares.flatMap((x) => x.history.slice(-250).map((b) => b.time)))].sort().slice(-250);
+  const next = shares.map(() => 0);
+  const latest = shares.map((x) => x.history[0]);
+  const bars = days.map((time) => {
+    shares.forEach((x, i) => {
+      while (x.history[next[i]]?.time <= time) latest[i] = x.history[next[i]++];
+    });
+    const at = (key) => market.indexValue((x) => {
+      const bar = latest[shares.indexOf(x)];
+      return bar.time === time ? bar[key] : bar.close;
+    });
+    return { time, open: at('open'), high: at('high'), low: at('low'), close: at('close') };
+  });
+  const open = market.indexValue((x) => x.open ?? x.previousClose);
+  const values = [open, market.indexValue(), ...ticks.map((p) => p.value)];
+  if (market.day > days.at(-1)) {
+    bars.push({ time: market.day, open, high: Math.max(...values), low: Math.min(...values), close: market.indexValue() });
+  }
+  return bars;
+}
+
+export function overview(root, { market, money, indexTicks, settings }) {
   root.innerHTML = `
     <div class="title"><h1>${t('Market Overview')}</h1><p>${t('Central African Securities Exchange · Douala')}</p></div>
     <div class="layout">
       <div class="column">
         <div class="stats" id="stats"></div>
-        <section class="card"><header><h3>${t('BVMAC All Share Index')} <span id="index"></span></h3><span class="hint">${t('Live session')}</span></header><div class="chart short" id="indexChart"></div></section>
+        <section class="card"><header><h3>${t('BVMAC All Share Index')} <span id="index"></span></h3><div class="tabs small" id="indexStyle"><button data-v="line">${t('Line')}</button><button data-v="candles">${t('Candles')}</button></div></header><div class="chart short" id="indexChart"></div></section>
         <div class="grid two" id="boards"></div>
         <div id="tape"></div>
       </div>
       <aside class="column" id="side"></aside>
     </div>`;
 
-  const chart = createChart($('#indexChart', root));
-  const series = addPriceSeries(chart, 'area', 2);
+  let chart = null;
+  let series = null;
+  let history = [];
+  function buildChart() {
+    chart?.remove();
+    chart = createChart($('#indexChart', root));
+    series = addPriceSeries(chart, settings.indexStyle === 'candles' ? 'candles' : 'line', 2);
+    for (const b of $('#indexStyle', root).children) b.classList.toggle('on', b.dataset.v === (settings.indexStyle ?? 'line'));
+  }
+  // Line = today, live. Candles = daily sessions.
+  function drawIndex() {
+    if (settings.indexStyle === 'candles') {
+      series.setData(indexCandles(market, indexTicks));
+    } else {
+      // Several ticks can fall in the same second; the chart needs one point per second.
+      const points = new Map(indexTicks.map((p) => [localSeconds(p.time), p.value]));
+      series.setData([...points].sort((a, b) => a[0] - b[0]).map(([time, value]) => ({ time, value })));
+    }
+  }
+  buildChart();
+  $('#indexStyle', root).addEventListener('click', (event) => {
+    if (!event.target.dataset.v) return;
+    settings.indexStyle = event.target.dataset.v;
+    buildChart();
+    drawIndex();
+    chart.timeScale().fitContent();
+    try { localStorage.setItem('settings', JSON.stringify(settings)); } catch { /* optional */ }
+  });
 
   function update() {
     const stats = market.stats();
@@ -34,9 +84,7 @@ export function overview(root, { market, money, indexTicks }) {
 
     const previous = market.indexValue((x) => x.previousClose);
     render($('#index', root), `<b>${fmt.number(market.indexValue(), 2)}</b> ${fmt.change((market.indexValue() / previous - 1) * 100)}`);
-    // Several ticks can fall in the same second; the chart needs one point per second.
-    const points = new Map(indexTicks.map((p) => [localSeconds(p.time), p.value]));
-    series.setData([...points].sort((a, b) => a[0] - b[0]).map(([time, value]) => ({ time, value })));
+    drawIndex();
 
     const row = (x, extra) => ({
       href: `#/instrument/${x.id}`,

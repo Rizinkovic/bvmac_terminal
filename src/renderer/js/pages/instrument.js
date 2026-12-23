@@ -7,6 +7,8 @@ import { createChart, addPriceSeries, addVolumeSeries, addLineSeries, localSecon
 import { computeMetrics, movingAverage } from '../engine/metrics.js';
 import { instrumentNews } from '../engine/news.js';
 import { ISSUERS } from '../data/reference.js';
+import { placeOrder, quote, saveAccount } from '../engine/account.js';
+import { isWithinMarketHours } from '../engine/market.js';
 
 // sessions = number of daily bars shown; 0 = today's trades
 const RANGES = { '1D': 0, '1W': 5, '1M': 21, '6M': 126, '1Y': 252, '5Y': 1300 };
@@ -29,7 +31,7 @@ function intradayBars(x) {
   return [...bars.values()].sort((a, b) => a.time - b.time);
 }
 
-export function instrument(root, { market, settings }, id) {
+export function instrument(root, { market, settings, account }, id) {
   const x = market.byId.get(id);
   if (!x) {
     root.innerHTML = `<p class="empty">${t('Unknown security.')}</p>`;
@@ -55,11 +57,30 @@ export function instrument(root, { market, settings }, id) {
         <div id="trades"></div>
         <div id="history"></div>
       </div>
-      <aside class="column" id="side"></aside>
+      <aside class="column">
+        <section class="card"><header><h3>${t('Demo trading')}</h3><a href="#/portfolio">${t('My portfolio')}</a></header>
+          <div class="ohlc" id="deal"></div>
+          <div class="trade"><input id="qty" type="number" min="1" step="1" value="1" aria-label="${t('Qty')}"><button class="buy">${t('Buy')}</button><button class="sell">${t('Sell')}</button></div>
+          <p class="hint" id="answer"></p></section>
+        <div class="column" id="side"></div>
+      </aside>
     </div>`;
 
   let chart = null;
   let series = null;
+
+  function showDeal() {
+    render($('#deal', root), `${t('Buy')} ${fmt.price(x, quote(x, 'buy'))} · ${t('Sell')} ${fmt.price(x, quote(x, 'sell'))}<br>${t('Cash')} ${fmt.number(account.cash)} FCFA · ${t('Held')} ${fmt.number(account.positions[x.id]?.quantity ?? 0)}`);
+  }
+  for (const side of ['buy', 'sell']) {
+    $(`.trade .${side}`, root).addEventListener('click', () => {
+      const error = settings.followHours && !isWithinMarketHours(new Date())
+        ? 'Market closed' : placeOrder(account, market, x, side, Number($('#qty', root).value));
+      if (!error) saveAccount(account);
+      $('#answer', root).textContent = t(error ?? 'Order executed.');
+      showDeal();
+    });
+  }
 
   // Rebuilds the chart when the range or style changes.
   function buildChart() {
@@ -94,6 +115,7 @@ export function instrument(root, { market, settings }, id) {
   }
 
   function update() {
+    showDeal();
     const m = computeMetrics(market, x);
     setChartData();
     render($('#quote', root), `<strong>${fmt.price(x, x.last)}</strong> <span>${isBond ? t('% of nominal') : 'FCFA'}</span><div>${fmt.change(market.change(x))} ${t('today')}</div>`);

@@ -126,3 +126,17 @@ dd { font-weight: 600; text-align: right; }
 /* Smaller windows */
 @media (max-width: 1300px) { .search input { width: 170px; } .grid.two { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 1150px) { .layout, .grid.chart-row { grid-template-columns: minmax(0, 1fr); } .brand span, .now small { display: none; } .now { min-width: 0; } }
+
+/* Scrolling price band */
+.spacer { flex: 1; }
+.ticker { display: block; flex: none; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.track { display: flex; width: max-content; animation: band linear infinite; }
+.track a { padding-right: 32px; }
+.ticker:hover .track { animation-play-state: paused; }
+@keyframes band { to { transform: translateX(-50%); } }
+.trade { display: flex; gap: 8px; margin-top: 8px; }
+.trade input { flex: 1; min-width: 0; padding: 8px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--soft); color: inherit; }
+.trade button { border: 0; border-radius: 99px; padding: 8px 18px; color: #fff; cursor: pointer; }
+.trade .buy { background: var(--up); }
+.trade .sell { background: var(--down); }
+@media (max-width: 1150px) { nav a { padding: 8px 10px; } .search input { width: 130px; } }

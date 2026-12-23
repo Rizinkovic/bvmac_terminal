@@ -15,18 +15,20 @@
       <a href="#/money" data-page="money" data-i18n>Money Market</a>
       <a href="#/brokers" data-page="brokers" data-i18n>Brokers</a>
       <a href="#/about" data-page="about" data-i18n>About</a>
+      <a href="#/portfolio" data-page="portfolio" data-i18n>Demo account</a>
     </nav>
     <div class="search"><input id="search" type="search" placeholder="Search a share or bond" autocomplete="off"><div id="results"></div></div>
     <button class="button" id="theme" title="Light or dark theme">◐</button>
-    <button class="button" id="language" title="English / Français">FR</button>
     <div class="now"><b id="time"></b><small id="date"></small></div>
   </header>
   <div class="subbar">
+    <div class="tabs small" id="language"><button data-lang="en">English</button><button data-lang="fr">Français</button></div>
     <div id="session"></div>
     <label class="check"><input type="checkbox" id="followHours"> <span data-i18n>Follow market hours</span></label>
-    <div class="ticker" id="ticker"></div>
+    <span class="spacer"></span>
     <span class="simulated" data-i18n>SIMULATED DATA</span>
   </div>
+  <div class="ticker"><div class="track" id="ticker"></div></div>
   <main id="page"></main>
   <script src="../../node_modules/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
   <script type="module" src="js/app.js"></script>

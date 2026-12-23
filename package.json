@@ -1,14 +1,14 @@
 {
   "name": "bvmac-terminal",
   "productName": "BVMAC Terminal",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Offline market simulation and analysis terminal for the BVMAC and the Cameroon money market",
   "author": "Song Richard",
   "license": "SEE LICENSE IN LICENSE.txt",
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node --test tests/engine.test.mjs",
+    "test": "node --test tests/engine.test.mjs tests/account.test.mjs",
     "test:app": "electron tests/smoke.cjs",
     "logos": "node scripts/fetch-logos.mjs",
     "dist": "electron-builder --win --publish never"

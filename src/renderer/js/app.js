@@ -11,8 +11,10 @@ import { instrument } from './pages/instrument.js';
 import { moneyMarket } from './pages/moneyMarket.js';
 import { brokers } from './pages/brokers.js';
 import { about } from './pages/about.js';
+import { portfolio } from './pages/portfolio.js';
+import { loadAccount } from './engine/account.js';
 
-const PAGES = { overview, markets, instrument, money: moneyMarket, brokers, about };
+const PAGES = { overview, markets, instrument, money: moneyMarket, brokers, about, portfolio };
 const TICK_MS = 1500;
 
 // Preferences are remembered between launches.
@@ -32,7 +34,7 @@ const settings = loadSettings();
 initLanguage(settings);
 saveSettings();
 const now = new Date();
-const context = { settings, market: new Market(now), money: new MoneyMarket(now), indexTicks: [] };
+const context = { settings, market: new Market(now), money: new MoneyMarket(now), indexTicks: [], account: loadAccount() };
 const { market, money, indexTicks } = context;
 market.warmUp(now);
 money.warmUp(now);
@@ -64,9 +66,16 @@ function showPage() {
   saveSettings();
 }
 
+// The band lists every security twice, so the loop has no gap. Only the text inside each item
+// changes on a tick, which keeps the animation running smoothly.
+const band = [...market.instruments, ...market.instruments];
 function updateTicker() {
-  render($('#ticker'), market.instruments.filter((x) => x.type === 'equity' || x.volume).slice(0, 16).map((x) =>
-    `<a href="#/instrument/${x.id}">${instrumentLogo(x, 18)}<b>${x.short}</b>${fmt.price(x, x.last)} ${fmt.change(market.change(x))}</a>`).join(''));
+  const track = $('#ticker');
+  if (!track.children.length) track.innerHTML = band.map((x) => `<a href="#/instrument/${x.id}"></a>`).join('');
+  band.forEach((x, i) => {
+    render(track.children[i], `${instrumentLogo(x, 18)}<b>${x.short}</b>${fmt.price(x, x.last)} ${fmt.change(market.change(x))}`);
+  });
+  track.style.animationDuration = `${market.instruments.length * 4}s`;
 }
 
 // The clock and the date always come from the computer.
@@ -105,8 +114,11 @@ function setUpControls() {
   });
 
   const language = $('#language');
-  language.addEventListener('click', () => {
-    setLanguage(settings, getLanguage() === 'fr' ? 'en' : 'fr');
+  language.addEventListener('click', (event) => {
+    const choice = event.target.dataset.lang;
+    if (!choice || choice === getLanguage()) return;
+    setLanguage(settings, choice);
+    saveSettings();
     applyLanguage(); // redraws the screen; the simulation keeps running
   });
 
@@ -148,7 +160,7 @@ function setUpControls() {
 
 function applyLanguage() {
   translatePage();
-  $('#language').textContent = getLanguage() === 'fr' ? 'EN' : 'FR';
+  for (const b of $('#language').children) b.classList.toggle('on', b.dataset.lang === getLanguage());
   $('#search').value = '';
   $('#results').innerHTML = '';
   showPage();
